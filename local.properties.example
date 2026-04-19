@@ -1,0 +1,18 @@
+# Copy this file to `local.properties` (gitignored) and fill in your real values.
+#
+# This file holds machine-local + secret config. It must NEVER be committed.
+# `local.properties` is read by Gradle at build time and surfaced into BuildConfig.
+
+# ─── Android SDK ────────────────────────────────────────────────
+# Usually filled in automatically by Android Studio when you open the project.
+# Examples:
+#   macOS  : sdk.dir=/Users/<you>/Library/Android/sdk
+#   Linux  : sdk.dir=/home/<you>/Android/Sdk
+#   Windows: sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
+sdk.dir=
+
+# ─── Google Gemini Vision API key ───────────────────────────────
+# Issue a personal key (free tier) at: https://aistudio.google.com/apikey
+# Each developer should use their own key — sharing one means sharing
+# rate-limit quota and makes incident response (revocation) painful.
+GEMINI_API_KEY=

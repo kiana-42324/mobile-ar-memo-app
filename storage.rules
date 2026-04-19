@@ -1,0 +1,25 @@
+// ARNote — Firebase Storage security rules
+//
+// Deployment: Firebase Console → Storage → Rules, or `firebase deploy --only storage`.
+
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Memo scene snapshots: memos/{spaceId}/{cloudAnchorId}.jpg
+    match /memos/{spaceId}/{fileName} {
+
+      // Any signed-in user can read memo images (they're shown inside
+      // the memo detail sheet to everyone in the space).
+      allow read: if request.auth != null;
+
+      // Writes are limited to signed-in users, JPEG mime type, and a
+      // sane upper bound on size (4 MB covers a fullscreen phone capture
+      // at JPEG quality 85 comfortably).
+      allow write: if request.auth != null
+        && request.resource.size < 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpe?g');
+    }
+  }
+}

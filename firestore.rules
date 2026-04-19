@@ -1,0 +1,81 @@
+// ARNote — Firestore security rules
+//
+// Deployment:
+//   - Copy-paste into Firebase Console → Firestore → Rules, or
+//   - `firebase deploy --only firestore:rules` (requires Firebase CLI).
+//
+// This file IS the source of truth. Do not edit in the console first —
+// edit here, open a PR, then deploy so the repo stays in sync.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ──────────────────────────────────────────────────
+    // Helpers
+    // ──────────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Title/content are user-facing strings — keep them bounded.
+    function validMemoPayload(data) {
+      return data.title is string
+          && data.title.size() <= 120
+          && data.content is string
+          && data.content.size() <= 2000;
+    }
+
+    // ──────────────────────────────────────────────────
+    // /spaces/{spaceId}
+    // ──────────────────────────────────────────────────
+    match /spaces/{spaceId} {
+
+      // Any signed-in user may list/read spaces (needed for the "nearby"
+      // GPS recommender). If you later add private spaces, tighten this.
+      allow read: if signedIn();
+
+      // Any signed-in user may create a new space, but must declare
+      // themselves as the creator.
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80;
+
+      // Only the creator can rename or delete a space.
+      allow update, delete: if isSelf(resource.data.createdBy);
+
+      // ──────────────────────────────────────────────────
+      // /spaces/{spaceId}/memos/{memoId}
+      // ──────────────────────────────────────────────────
+      match /memos/{memoId} {
+
+        // Any signed-in user can see all memos within a space.
+        allow read: if signedIn();
+
+        // Creating a memo: caller must be the authorId.
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && validMemoPayload(request.resource.data);
+
+        // Only the original author can edit/delete their memo.
+        // And on update, authorId / cloudAnchorId / imageUrl / createdAt
+        // must not be spoofed.
+        allow update: if isSelf(resource.data.authorId)
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.cloudAnchorId == resource.data.cloudAnchorId
+          && request.resource.data.imageUrl == resource.data.imageUrl
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validMemoPayload(request.resource.data);
+
+        allow delete: if isSelf(resource.data.authorId);
+      }
+    }
+  }
+}

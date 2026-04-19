@@ -1,0 +1,49 @@
+# ──────────────────────────────────────────────────────────────
+# Android / Gradle
+# ──────────────────────────────────────────────────────────────
+*.iml
+.gradle/
+/build
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+/app/release/
+
+# ──────────────────────────────────────────────────────────────
+# IDE
+# ──────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ──────────────────────────────────────────────────────────────
+# OS
+# ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ──────────────────────────────────────────────────────────────
+# Secrets — NEVER commit these
+# ──────────────────────────────────────────────────────────────
+# Machine-local config + Gemini API key
+/local.properties
+
+# Firebase config (contains project id + API key — each dev downloads their own)
+app/google-services.json
+
+# Signing / keystore material
+*.keystore
+*.jks
+/keystore.properties
+
+# ──────────────────────────────────────────────────────────────
+# Misc
+# ──────────────────────────────────────────────────────────────
+/tmp/
+*.log
